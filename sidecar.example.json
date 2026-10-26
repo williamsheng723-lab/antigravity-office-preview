@@ -1,0 +1,33 @@
+{
+  "display_name": "Office & Document Editor",
+  "description": "Preview and edit .xlsx / .xlsm / .csv / .tsv / .docx / .pptx / .md / .txt directly in the Antigravity auxiliary pane. Ctrl+S writes back in place while preserving the original formatting.",
+  "command": "python",
+  "args": [
+    "-X",
+    "utf8",
+    "server.py"
+  ],
+  "restart_policy": "always",
+  "has_web_ui": true,
+  "ui_config": {
+    "display_name": "Document Preview & Editor",
+    "views": [
+      {
+        "entrypoint": "SIDECAR_UI_ENTRYPOINT_AUX_PANE",
+        "path": "/",
+        "title": "Document Preview & Editor",
+        "file_extensions": [
+          ".xlsx", "xlsx",
+          ".xlsm", "xlsm",
+          ".csv", "csv",
+          ".tsv", "tsv",
+          ".docx", "docx",
+          ".pptx", "pptx",
+          ".md", "md",
+          ".markdown", "markdown",
+          ".txt", "txt"
+        ]
+      }
+    ]
+  }
+}

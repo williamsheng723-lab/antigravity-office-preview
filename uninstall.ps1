@@ -1,0 +1,24 @@
+$ErrorActionPreference = "Stop"
+
+# Antigravity Office Preview - uninstaller
+# Pure ASCII on purpose: Windows PowerShell 5.1 reads BOM-less .ps1 as ANSI.
+
+$TargetDir = Join-Path $env:USERPROFILE ".gemini\config\sidecars\office-preview"
+
+if (-not (Test-Path $TargetDir)) {
+    Write-Host "[info] Not installed: $TargetDir" -ForegroundColor Yellow
+    exit 0
+}
+
+Write-Host "This will remove:" -ForegroundColor Cyan
+Write-Host "  $TargetDir"
+Get-ChildItem $TargetDir -File -ErrorAction SilentlyContinue | ForEach-Object { Write-Host "    - $($_.Name)" }
+Write-Host ""
+$answer = Read-Host "Type YES to remove, anything else to abort"
+if ($answer -ne "YES") {
+    Write-Host "[abort] Nothing changed." -ForegroundColor Yellow
+    exit 0
+}
+
+Remove-Item -Path $TargetDir -Recurse -Force
+Write-Host "[done] Removed. Restart Antigravity to drop the panel." -ForegroundColor Green
