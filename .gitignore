@@ -15,3 +15,6 @@ desktop.ini
 
 # 日志
 *.log
+
+# 测试缓存
+.pytest_cache/

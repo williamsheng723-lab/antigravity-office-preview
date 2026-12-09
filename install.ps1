@@ -59,8 +59,10 @@ if (-not (Test-Path $TargetDir)) {
     New-Item -ItemType Directory -Path $TargetDir -Force | Out-Null
 }
 
-# 复制 server.py
-Copy-Item -Path (Join-Path $ScriptDir "server.py") -Destination (Join-Path $TargetDir "server.py") -Force
+# 复制服务端与前端文件
+foreach ($fileName in @("server.py", "office_core.py", "ui.html")) {
+    Copy-Item -Path (Join-Path $ScriptDir $fileName) -Destination (Join-Path $TargetDir $fileName) -Force
+}
 
 # 4. 生成写入当前电脑真实 Python 路径的 sidecar.json
 $SidecarConfig = [ordered]@{
