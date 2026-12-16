@@ -26,6 +26,8 @@ SUPPORTED_IMAGE_MIME = {
     ".webp": "image/webp",
     ".svg": "image/svg+xml",
     ".bmp": "image/bmp",
+    ".avif": "image/avif",
+    ".ico": "image/x-icon",
 }
 EMBEDDABLE_IMAGE_MIMES = set(SUPPORTED_IMAGE_MIME.values())
 MAX_INLINE_IMAGE_BYTES = 5 * 1024 * 1024
@@ -984,6 +986,8 @@ def parse_document(file_path: Path, max_rows: int = 2000) -> dict[str, Any]:
         result = parse_docx_file(file_path)
     elif ext == ".pptx":
         result = parse_pptx_file(file_path)
+    elif ext in SUPPORTED_IMAGE_MIME:
+        result = {"kind": "image", "editable": False}
     elif ext in SUPPORTED_TEXT_EXTS:
         result = parse_text_file(file_path)
     else:
@@ -1003,6 +1007,8 @@ def parse_document(file_path: Path, max_rows: int = 2000) -> dict[str, Any]:
 def save_document(file_path: Path, payload: dict[str, Any]) -> dict[str, Any]:
     """Save edits back to disk based on document kind with mtime conflict check."""
     kind = payload.get("kind", "")
+    if file_path.suffix.lower() in SUPPORTED_IMAGE_MIME:
+        raise ValueError("图片标注只保存在草稿中")
     expected_mtime = payload.get("mtimeNs")
     force = bool(payload.get("force", False))
     if kind == "spreadsheet":

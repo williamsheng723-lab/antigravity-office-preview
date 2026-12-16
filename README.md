@@ -1,15 +1,36 @@
-# Antigravity Office Preview
+# Antigravity 侧栏预览、标注与编辑
 
-**在 Google Antigravity 的右侧边栏直接预览并原位编辑 Word / Excel / PPT / Markdown —— 不用切出 IDE，也不用把整份文件塞进模型上下文。**
+适用于 Windows 上的 Antigravity 桌面版，已在 2.41.1 验证。复用已有的 office-preview，保留 Word、PPT、表格和文本的原位编辑。
 
-Antigravity 内置预览对 Office 文档基本无能为力（xlsx/docx/pptx 都是二进制包）。这个项目用 Antigravity 的 **sidecar** 机制，在 Auxiliary Pane（右侧边栏）里起一个本地 Web UI，把文档渲染成可读、可点的界面，并支持改完直接写回原文件、保留原格式。
+## 从哪里打开
 
----
+- 在会话里点文件链接，或从侧面板「打开文件」选择文档。
+- 聊天缩略图、上传图片和部分产物由 Antigravity 原生查看器打开。批量标注时，进入右侧面板（已有标签时点「＋」）→「插件」→「预览与标注」，点本次会话的缩略图。也可以在顶部粘贴本机文件路径。文件夹按钮可回到会话文件列表。
+- 列表只查当前会话目录、其 .user_uploaded 和 scratch 的直接子文件，按时间显示最近 120 个支持的文件。未列出的其他项目文件也能通过路径打开。
+
+## 批量标注
+
+[查看图片框选和多条暂存示例](sidebar-review.png)
+
+1. 图片上单击打点或拖动框选。Word 和 PPT 在「内容」中划词，或点段落、表格、文本框后按底部「标注」。切到「原貌」可按实际页码框选。图片和页面可以用加减键缩放，点中间倍率切换大小，点「框选」切换到平移。
+2. 输入意见后点「暂存标注」或按 Ctrl+Enter。Enter 换行。可继续标下一处、翻页或切换文件。点暂存后才会保留本条。
+3. 点底部「暂存 N」查看同一会话的多条意见。点位置返回原处，点铅笔修改，删除后可以撤销最近一次删除。当前可见页的框选会显示局部预览。
+4. 点「加入对话」将未加入的标注放到原生聊天框。确认聊天框显示的评论数量，再由你按发送。可用列表中的回转箭头把标注退回暂存。插件不调用直接发送接口。原生聊天框发送或移除后，仍打开的插件会收到移除通知。若关闭页面后错过通知，可在列表里退回相应条目再处理。
+5. 单独浏览器、缺少宿主 SDK 或未绑定会话时，使用「复制全部」。这些标注按文件隔离。插件不接管原生弹窗的评论按钮。
+
+草稿按会话存入本机 ~/.gemini/antigravity/sidecar_data/office-preview/data/reviews/，包含本地路径、文字、引用、页码和相对位置。局部缩略图仅在当前视图绘制。交给聊天框的内容包含文件引用、位置、引用文字及意见。图片标注不会把标记烧录到原文件。Ctrl+S 专用于写回文档编辑。若打开的原文件有变动，请先核对标注位置。
+
+## Office 阅读与原貌
+
+「内容」立即显示可编辑结构，支持搜索、窄屏目录和 PPT 跳页。「原貌」按需用本机 Microsoft Word 或 PowerPoint 只读打开临时副本并转成 PDF，由 PyMuPDF 分页显示。首次转换可能需要几十秒，之后复用最近两份文件的内存缓存。支持逐页浏览、输入页码、方向键、Ctrl+滚轮缩放与跨页标注。原貌不可直接编辑，切回「内容」再编辑。
+
+仅对可信本地文件使用原貌功能。含宏、ActiveX、外链资源、带网络来源标记、超过 100 MB 或 Office 无法打开的文件可用内容视图。转换超时为 60 秒。PPT 隐藏页等导致页数不一致时使用内容视图，避免评错页。
 
 ## 支持格式与能力
 
 | 格式 | 预览 | 编辑 | 说明 |
 |---|---|---|---|
+| PNG / JPEG / WebP / GIF / BMP / SVG / AVIF / ICO | ✅ | 只读标注 | 单点、框选、平移缩放和暂存清单 |
 | `.xlsx` / `.xlsm` | ✅ | ✅ | 多 Sheet、**合并单元格（`colspan`/`rowspan`）**、公式标记 `fx` 与无缓存公式文本回退、前导零代码保护（如 `000652`）、零错位删行与大表分页「加载全部」；`.xlsm` 保留 VBA（`keep_vba=True`） |
 | `.csv` / `.tsv` | ✅ | ✅ | 与表格同一套交互，保存保持原编码 |
 | `.docx` | ✅ | ✅ | 正文段落、标题、**左侧大纲导航（H1–H4）**、**内嵌图表/图片直出**、**合并表格单元格**；支持 `<b>` 富文本预览与 **`Ctrl+B` 真加粗 run 级写回**，保留字体/字号 |
@@ -29,8 +50,8 @@ Antigravity 内置预览对 Office 文档基本无能为力（xlsx/docx/pptx 都
 2. 双击 `install.bat`。
 3. 脚本自动完成四件事：
    - 探测本机 Python 3.10+ 解释器（扫描 `%LOCALAPPDATA%\Programs\Python\`、`C:\Python3xx\`，再退回 PATH 上的 `python`，并排除 Microsoft Store 的 `WindowsApps` 占位符）
-   - 安装依赖 `openpyxl` / `python-docx` / `python-pptx`（失败自动走清华镜像重试）
-   - 部署 `server.py`、`office_core.py`、`ui.html` 到 `%USERPROFILE%\.gemini\config\sidecars\office-preview\`
+   - 按 requirements.txt 安装解析、原貌转换和缩略图依赖（失败自动走清华镜像重试）
+   - 部署 Python 模块和页面资源到 `%USERPROFILE%\.gemini\config\sidecars\office-preview\`
    - 按本机真实 Python 路径生成 `sidecar.json`
 4. 不需要重启 Antigravity。它会在几秒内发现并启动这个 sidecar。
 
@@ -41,10 +62,10 @@ Antigravity 内置预览对 Office 文档基本无能为力（xlsx/docx/pptx 都
 mkdir "$env:USERPROFILE\.gemini\config\sidecars\office-preview" -Force
 
 # 2. 放文件
-copy server.py, office_core.py, ui.html "$env:USERPROFILE\.gemini\config\sidecars\office-preview\"
+Copy-Item server.py, office_core.py, layout.py, review_store.py, ui.html, review.css, review.js "$env:USERPROFILE\.gemini\config\sidecars\office-preview\"
 
 # 3. 装依赖
-pip install openpyxl python-docx python-pptx
+py -m pip install -r requirements.txt
 
 # 4. 把 sidecar.example.json 复制成 sidecar.json，并改 "command" 为本机 python.exe 的绝对路径
 ```
@@ -96,7 +117,7 @@ Antigravity (standalone 2.x)
 
 - **表格合并单元格与公式**：15 MB 以下工作簿自动解析合并单元格，8 MB 以下自动透视公式；Excel 公式修改会替换为新值，仅静态展示结果不做公式重算引擎。
 - **保存前冲突检测**：保存时会校验加载时的 `mtimeNs`，若文件已被外部或 Agent 更新会弹出 HTTP 409 冲突提示（可选强制覆盖或先刷新）。
-- **只测过 Windows + Antigravity 2.0（standalone）**。服务本身是纯 Python、跨平台；但安装脚本是 PowerShell，且 sidecar 机制属于 standalone 版本，VS Code 版未验证。
+- **只测过 Windows + Antigravity 2.0（standalone）**。原貌依赖 Windows 桌面 Office，VS Code 版未验证。
 
 ---
 
@@ -112,10 +133,12 @@ Antigravity (standalone 2.x)
 
 ```bash
 python -X utf8 server.py     # 直接跑，浏览器开 http://127.0.0.1:8765/
-pytest tests/test_office_core.py -v
+py -m pytest -q   # UI 用例还需 Python Playwright、本机 Chrome 和 Antigravity SDK
 ```
 
 改完代码后，重启 Antigravity 或在设置中关闭再开启 `office-preview` sidecar 即可加载新版本。
+
+原貌、草稿与图库接口分别为 GET /api/layout、GET/POST /api/reviews、GET /api/conversation-files 和 GET /api/image。后端将纳秒时间戳按字符串返回，避免浏览器整数舍入。
 
 模块结构：
 
@@ -123,10 +146,18 @@ pytest tests/test_office_core.py -v
 |---|---|
 | `office_core.py` | 路径/Token/冲突校验与 Excel/Word/PPT/Markdown 解析写回核心 |
 | `ui.html` | 单页前端界面（表格、Word 大纲与富文本、PPT 卡片、GFM Markdown 分屏、深浅主题） |
+| review.js / review.css | 标注、图库、缩放、窄屏布局与宿主待发评论 |
+| layout.py | Office 只读转换、分页渲染与页面文字位置 |
+| review_store.py | 草稿版本校验与原子保存 |
+| tests/test_review.py | 缩略图、会话隔离、跨标签页并发及浏览器交互 |
 | `server.py` | `PreviewHandler` HTTP 路由与服务启动 |
 | `tests/test_office_core.py` | 全格式解析/写回、冲突检测与 HTTP 鉴权自动化测试 |
 
 ---
+
+## 更新与回退
+
+修改前端文件后关闭预览标签再重开。后端代码变更需要重新加载 office-preview 服务。回退到早期版本时应同时还原该版本的文件扩展名清单，避免旧服务收到独立图片。草稿保存在项目目录之外，可留待重新启用新版时读取。
 
 ## 为什么不做成 VS Code 扩展
 

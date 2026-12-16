@@ -1,6 +1,6 @@
 {
   "display_name": "Office & Document Editor",
-  "description": "Preview and edit .xlsx / .xlsm / .csv / .tsv / .docx / .pptx / .md / .txt directly in the Antigravity auxiliary pane. Ctrl+S writes back in place while preserving the original formatting.",
+  "description": "本机预览图片、Word、PPT、表格和文本。按会话暂存多条标注，核对后加入聊天框。",
   "command": "python",
   "args": [
     "-X",
@@ -10,12 +10,12 @@
   "restart_policy": "always",
   "has_web_ui": true,
   "ui_config": {
-    "display_name": "Document Preview & Editor",
+    "display_name": "预览与标注",
     "views": [
       {
         "entrypoint": "SIDECAR_UI_ENTRYPOINT_AUX_PANE",
         "path": "/",
-        "title": "Document Preview & Editor",
+        "title": "预览与标注",
         "file_extensions": [
           ".xlsx", "xlsx",
           ".xlsm", "xlsm",
@@ -25,7 +25,10 @@
           ".pptx", "pptx",
           ".md", "md",
           ".markdown", "markdown",
-          ".txt", "txt"
+          ".txt", "txt",
+          ".png", "png", ".jpg", "jpg", ".jpeg", "jpeg",
+          ".webp", "webp", ".gif", "gif", ".bmp", "bmp",
+          ".svg", "svg", ".avif", "avif", ".ico", "ico"
         ]
       }
     ]
