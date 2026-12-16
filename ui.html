@@ -6,48 +6,48 @@
 <title>Office & Document Preview + Editor</title>
 <style>
   :root {
-    --bg: #131313;
-    --panel: #1b1b1d;
-    --panel-alt: #222226;
-    --header-bg: #1f2430;
-    --border: #2e2e34;
-    --text: #ececf1;
-    --muted: #9ca3af;
-    --accent: #3b82f6;
-    --accent-soft: rgba(59, 130, 246, 0.16);
-    --row-hover: rgba(255, 255, 255, 0.04);
-    --row-selected: rgba(59, 130, 246, 0.14);
-    --bold-color: #60a5fa;
-    --highlight-bg: rgba(250, 204, 21, 0.25);
-    --dirty-bg: rgba(245, 158, 11, 0.14);
-    --dirty-border: #f59e0b;
-    --success: #10b981;
-    --danger: #ef4444;
-    --warn: #f59e0b;
+    --op-bg: #131313;
+    --op-panel: #1b1b1d;
+    --op-panel-alt: #222226;
+    --op-header-bg: #1f2430;
+    --op-border: #2e2e34;
+    --op-text: #ececf1;
+    --op-muted: #9ca3af;
+    --op-accent: #3b82f6;
+    --op-accent-soft: rgba(59, 130, 246, 0.16);
+    --op-row-hover: rgba(255, 255, 255, 0.04);
+    --op-row-selected: rgba(59, 130, 246, 0.14);
+    --op-bold-color: #60a5fa;
+    --op-highlight-bg: rgba(250, 204, 21, 0.25);
+    --op-dirty-bg: rgba(245, 158, 11, 0.14);
+    --op-dirty-border: #f59e0b;
+    --op-success: #10b981;
+    --op-danger: #ef4444;
+    --op-warn: #f59e0b;
   }
   html[data-theme="light"] {
-    --bg: #fafafa;
-    --panel: #ffffff;
-    --panel-alt: #f3f4f6;
-    --header-bg: #eef2ff;
-    --border: #e5e7eb;
-    --text: #1f2937;
-    --muted: #6b7280;
-    --accent: #2563eb;
-    --accent-soft: rgba(37, 99, 235, 0.12);
-    --row-hover: rgba(0, 0, 0, 0.03);
-    --row-selected: rgba(37, 99, 235, 0.10);
-    --bold-color: #1d4ed8;
-    --highlight-bg: rgba(250, 204, 21, 0.4);
-    --dirty-bg: rgba(245, 158, 11, 0.16);
-    --dirty-border: #d97706;
+    --op-bg: #fafafa;
+    --op-panel: #ffffff;
+    --op-panel-alt: #f3f4f6;
+    --op-header-bg: #eef2ff;
+    --op-border: #e5e7eb;
+    --op-text: #1f2937;
+    --op-muted: #6b7280;
+    --op-accent: #2563eb;
+    --op-accent-soft: rgba(37, 99, 235, 0.12);
+    --op-row-hover: rgba(0, 0, 0, 0.03);
+    --op-row-selected: rgba(37, 99, 235, 0.10);
+    --op-bold-color: #1d4ed8;
+    --op-highlight-bg: rgba(250, 204, 21, 0.4);
+    --op-dirty-bg: rgba(245, 158, 11, 0.16);
+    --op-dirty-border: #d97706;
   }
   * { box-sizing: border-box; }
   html, body {
     margin: 0; padding: 0;
     width: 100%; height: 100%;
-    background: var(--bg);
-    color: var(--text);
+    background: var(--op-bg);
+    color: var(--op-text);
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
     font-size: 13px;
     overflow: hidden;
@@ -58,7 +58,7 @@
   .toolbar {
     display: flex; align-items: center; justify-content: space-between;
     gap: 8px; padding: 8px 12px;
-    background: var(--panel); border-bottom: 1px solid var(--border);
+    background: var(--op-panel); border-bottom: 1px solid var(--op-border);
     flex-shrink: 0; flex-wrap: wrap;
   }
   .file-info { display: flex; align-items: center; gap: 8px; min-width: 0; flex-wrap: wrap; }
@@ -75,66 +75,66 @@
     font-weight: 600; font-size: 13px;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 320px;
   }
-  .file-meta { font-size: 11px; color: var(--muted); white-space: nowrap; flex-shrink: 0; }
+  .file-meta { font-size: 11px; color: var(--op-muted); white-space: nowrap; flex-shrink: 0; }
   .status-toast { font-size: 11.5px; padding: 2px 8px; border-radius: 4px; display: none; }
   .status-toast.ok {
     display: inline-block; background: rgba(16, 185, 129, 0.16);
-    color: var(--success); border: 1px solid rgba(16, 185, 129, 0.35);
+    color: var(--op-success); border: 1px solid rgba(16, 185, 129, 0.35);
   }
   .status-toast.err {
     display: inline-block; background: rgba(239, 68, 68, 0.16);
-    color: var(--danger); border: 1px solid rgba(239, 68, 68, 0.35);
+    color: var(--op-danger); border: 1px solid rgba(239, 68, 68, 0.35);
   }
   .disk-banner {
     display: none; align-items: center; justify-content: space-between; gap: 10px;
     padding: 5px 12px; background: rgba(245, 158, 11, 0.14);
-    border-bottom: 1px solid var(--dirty-border); color: var(--text); font-size: 12px;
+    border-bottom: 1px solid var(--op-dirty-border); color: var(--op-text); font-size: 12px;
     flex-shrink: 0;
   }
   .disk-banner.show { display: flex; }
 
   .controls { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
   .search-input {
-    background: var(--bg); border: 1px solid var(--border); color: var(--text);
+    background: var(--op-bg); border: 1px solid var(--op-border); color: var(--op-text);
     border-radius: 6px; padding: 4px 8px; font-size: 12px; width: 150px; outline: none;
   }
-  .search-input:focus { border-color: var(--accent); }
+  .search-input:focus { border-color: var(--op-accent); }
   .btn {
     display: inline-flex; align-items: center; gap: 4px;
-    background: var(--panel-alt); color: var(--text);
-    border: 1px solid var(--border); border-radius: 6px;
+    background: var(--op-panel-alt); color: var(--op-text);
+    border: 1px solid var(--op-border); border-radius: 6px;
     padding: 4px 8px; font-size: 12px; cursor: pointer;
     user-select: none; transition: all 0.15s; white-space: nowrap;
   }
-  .btn:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-soft); }
+  .btn:hover:not(:disabled) { border-color: var(--op-accent); background: var(--op-accent-soft); }
   .btn:disabled { opacity: 0.45; cursor: not-allowed; }
   .btn.active {
-    background: var(--accent-soft); border-color: var(--accent);
-    color: var(--accent); font-weight: 600;
+    background: var(--op-accent-soft); border-color: var(--op-accent);
+    color: var(--op-accent); font-weight: 600;
   }
   .btn.primary-save {
-    background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600;
+    background: var(--op-accent); border-color: var(--op-accent); color: #fff; font-weight: 600;
   }
   .btn.primary-save:hover:not(:disabled) { filter: brightness(1.1); }
-  .btn.danger { color: var(--danger); }
+  .btn.danger { color: var(--op-danger); }
 
   /* Sub Bar */
   .sheet-bar {
     display: flex; align-items: center; justify-content: space-between;
     gap: 8px; padding: 4px 12px;
-    background: var(--panel-alt); border-bottom: 1px solid var(--border);
+    background: var(--op-panel-alt); border-bottom: 1px solid var(--op-border);
     flex-shrink: 0; overflow-x: auto;
   }
   .sheet-tabs { display: flex; gap: 4px; align-items: center; }
   .sheet-tab {
     padding: 3px 10px; border-radius: 4px; font-size: 12px; cursor: pointer;
-    color: var(--muted); border: 1px solid transparent; white-space: nowrap;
+    color: var(--op-muted); border: 1px solid transparent; white-space: nowrap;
   }
   .sheet-tab.active {
-    background: var(--panel); color: var(--text);
-    border-color: var(--border); font-weight: 600;
+    background: var(--op-panel); color: var(--op-text);
+    border-color: var(--op-border); font-weight: 600;
   }
-  .filter-stat { font-size: 11px; color: var(--muted); white-space: nowrap; display: flex; align-items: center; gap: 8px; }
+  .filter-stat { font-size: 11px; color: var(--op-muted); white-space: nowrap; display: flex; align-items: center; gap: 8px; }
 
   .main-area { flex: 1; min-height: 0; overflow: auto; position: relative; }
 
@@ -144,38 +144,38 @@
     width: max-content; min-width: 100%; font-size: 12.5px;
   }
   table.grid th, table.grid td {
-    border-right: 1px solid var(--border); border-bottom: 1px solid var(--border);
+    border-right: 1px solid var(--op-border); border-bottom: 1px solid var(--op-border);
     padding: 6px 10px; vertical-align: top; text-align: left; position: relative;
   }
   table.grid thead th {
     position: sticky; top: 0; z-index: 22;
-    background: var(--panel-alt); color: var(--muted);
+    background: var(--op-panel-alt); color: var(--op-muted);
     font-size: 11px; text-align: center; padding: 3px 6px; font-weight: 600; white-space: nowrap;
   }
   table.grid tbody tr.header-row td {
     position: sticky; top: 23px; z-index: 21;
-    background: var(--header-bg); color: var(--text); font-weight: 600;
+    background: var(--op-header-bg); color: var(--op-text); font-weight: 600;
   }
   table.grid tbody tr.header-row td.row-num { z-index: 30; }
   .row-num {
     position: sticky; left: 0; z-index: 10;
-    background: var(--panel-alt) !important; color: var(--muted);
+    background: var(--op-panel-alt) !important; color: var(--op-muted);
     text-align: center !important; font-family: monospace; font-size: 11px;
     min-width: 42px; user-select: none;
   }
   table.grid thead .row-num { z-index: 31 !important; }
-  table.grid tbody tr:hover td { background: var(--row-hover); }
-  table.grid tbody tr.selected td { background: var(--row-selected); }
-  .cell-selected { outline: 2px solid var(--accent) !important; outline-offset: -2px; }
-  .cell-dirty { background: var(--dirty-bg) !important; }
+  table.grid tbody tr:hover td { background: var(--op-row-hover); }
+  table.grid tbody tr.selected td { background: var(--op-row-selected); }
+  .cell-selected { outline: 2px solid var(--op-accent) !important; outline-offset: -2px; }
+  .cell-dirty { background: var(--op-dirty-bg) !important; }
   .cell-dirty::after {
     content: ""; position: absolute; top: 0; right: 0;
     border-width: 0 7px 7px 0; border-style: solid;
-    border-color: transparent var(--dirty-border) transparent transparent;
+    border-color: transparent var(--op-dirty-border) transparent transparent;
   }
   .formula-tag {
     display: inline-block; font-size: 10px; font-family: monospace; font-weight: 700;
-    color: var(--accent); background: var(--accent-soft);
+    color: var(--op-accent); background: var(--op-accent-soft);
     padding: 0 4px; border-radius: 3px; margin-right: 4px; vertical-align: middle;
   }
   .cell-box {
@@ -184,37 +184,37 @@
   }
   .cell-box.wide { max-width: 460px; max-height: 140px; }
   .cell-box b, .doc-container b, .ppt-card b, .md-preview b, .md-preview strong {
-    color: var(--bold-color); font-weight: 600;
+    color: var(--op-bold-color); font-weight: 600;
   }
   .inline-editor {
     width: 100%; min-width: 220px; min-height: 68px;
-    background: var(--bg); color: var(--text);
-    border: 2px solid var(--accent); border-radius: 4px; padding: 4px 6px;
+    background: var(--op-bg); color: var(--op-text);
+    border: 2px solid var(--op-accent); border-radius: 4px; padding: 4px 6px;
     font-family: inherit; font-size: 12.5px; line-height: 1.45; resize: both; outline: none;
   }
-  mark.hl { background: var(--highlight-bg); color: inherit; padding: 0 2px; border-radius: 2px; }
+  mark.hl { background: var(--op-highlight-bg); color: inherit; padding: 0 2px; border-radius: 2px; }
 
   /* Word (.docx) with Outline Sidebar */
   .doc-layout { display: grid; grid-template-columns: 220px 1fr; height: 100%; overflow: hidden; }
   .doc-layout.no-outline { grid-template-columns: 1fr; }
   @media (max-width: 720px) { .doc-layout { grid-template-columns: 1fr; } .doc-outline { display: none; } }
   .doc-outline {
-    background: var(--panel-alt); border-right: 1px solid var(--border);
+    background: var(--op-panel-alt); border-right: 1px solid var(--op-border);
     overflow-y: auto; padding: 10px 8px; display: flex; flex-direction: column; gap: 3px;
   }
-  .doc-outline-title { font-size: 11px; font-weight: 700; color: var(--muted); padding: 4px 6px; }
+  .doc-outline-title { font-size: 11px; font-weight: 700; color: var(--op-muted); padding: 4px 6px; }
   .outline-item {
-    font-size: 12px; color: var(--text); padding: 4px 8px; border-radius: 4px;
+    font-size: 12px; color: var(--op-text); padding: 4px 8px; border-radius: 4px;
     cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
-  .outline-item:hover { background: var(--accent-soft); color: var(--accent); }
-  .outline-item.lvl-2 { padding-left: 16px; font-size: 11.5px; color: var(--muted); }
-  .outline-item.lvl-3 { padding-left: 26px; font-size: 11px; color: var(--muted); }
-  .outline-item.lvl-4 { padding-left: 34px; font-size: 11px; color: var(--muted); }
+  .outline-item:hover { background: var(--op-accent-soft); color: var(--op-accent); }
+  .outline-item.lvl-2 { padding-left: 16px; font-size: 11.5px; color: var(--op-muted); }
+  .outline-item.lvl-3 { padding-left: 26px; font-size: 11px; color: var(--op-muted); }
+  .outline-item.lvl-4 { padding-left: 34px; font-size: 11px; color: var(--op-muted); }
   .doc-scroll { overflow-y: auto; height: 100%; padding: 16px; }
   .doc-container {
     max-width: 840px; margin: 0 auto; padding: 24px 32px;
-    background: var(--panel); border: 1px solid var(--border);
+    background: var(--op-panel); border: 1px solid var(--op-border);
     border-radius: 10px; line-height: 1.75;
   }
   .doc-editable-block {
@@ -222,7 +222,7 @@
     border: 1px solid transparent; cursor: pointer; position: relative;
     transition: background 0.12s, border-color 0.12s;
   }
-  .doc-editable-block:hover { background: var(--row-hover); border-color: var(--border); }
+  .doc-editable-block:hover { background: var(--op-row-hover); border-color: var(--op-border); }
   .doc-container h1.doc-editable-block { font-size: 18px; margin: 14px -8px 6px; font-weight: 700; }
   .doc-container h2.doc-editable-block { font-size: 15px; margin: 12px -8px 6px; font-weight: 600; }
   .doc-container h3.doc-editable-block { font-size: 14px; margin: 10px -8px 4px; font-weight: 600; }
@@ -231,133 +231,149 @@
   .doc-img-wrap { margin: 12px 0; text-align: center; }
   .doc-img-wrap img {
     max-width: 100%; height: auto; border-radius: 6px;
-    border: 1px solid var(--border); background: #fff;
+    border: 1px solid var(--op-border); background: #fff;
   }
   .doc-container table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 12.5px; }
   .doc-container th, .doc-container td {
-    border: 1px solid var(--border); padding: 6px 8px; cursor: pointer; position: relative;
+    border: 1px solid var(--op-border); padding: 6px 8px; cursor: pointer; position: relative;
   }
-  .doc-container tr:first-child td { background: var(--header-bg); font-weight: 600; }
+  .doc-container tr:first-child td { background: var(--op-header-bg); font-weight: 600; }
 
   /* PPT (.pptx) */
   .ppt-layout { display: grid; grid-template-columns: 180px 1fr; height: 100%; overflow: hidden; }
   @media (max-width: 640px) { .ppt-layout { grid-template-columns: 1fr; } }
   .ppt-sidebar {
-    background: var(--panel-alt); border-right: 1px solid var(--border);
+    background: var(--op-panel-alt); border-right: 1px solid var(--op-border);
     overflow-y: auto; padding: 8px; display: flex; flex-direction: column; gap: 6px;
   }
   .ppt-thumb {
-    padding: 8px 10px; border-radius: 6px; background: var(--panel);
-    border: 1px solid var(--border); cursor: pointer; display: flex; flex-direction: column; gap: 4px;
+    padding: 8px 10px; border-radius: 6px; background: var(--op-panel);
+    border: 1px solid var(--op-border); cursor: pointer; display: flex; flex-direction: column; gap: 4px;
   }
-  .ppt-thumb.active { border-color: var(--accent); background: var(--accent-soft); }
-  .ppt-thumb-num { font-size: 11px; font-weight: 700; color: var(--accent); }
+  .ppt-thumb.active { border-color: var(--op-accent); background: var(--op-accent-soft); }
+  .ppt-thumb-num { font-size: 11px; font-weight: 700; color: var(--op-accent); }
   .ppt-thumb-title { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .ppt-stage { overflow-y: auto; padding: 20px 28px; }
   .ppt-card {
-    max-width: 820px; margin: 0 auto; background: var(--panel);
-    border: 1px solid var(--border); border-radius: 12px; padding: 24px 28px;
+    max-width: 820px; margin: 0 auto; background: var(--op-panel);
+    border: 1px solid var(--op-border); border-radius: 12px; padding: 24px 28px;
     display: flex; flex-direction: column; gap: 14px; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
   }
   .ppt-shape-box {
-    padding: 10px 12px; border: 1px dashed var(--border); border-radius: 8px;
+    padding: 10px 12px; border: 1px dashed var(--op-border); border-radius: 8px;
     cursor: pointer; position: relative; transition: all 0.15s;
   }
-  .ppt-shape-box:hover { border-color: var(--accent); background: var(--row-hover); }
-  .ppt-shape-label { font-size: 10.5px; color: var(--muted); margin-bottom: 4px; text-transform: uppercase; }
+  .ppt-shape-box:hover { border-color: var(--op-accent); background: var(--op-row-hover); }
+  .ppt-shape-label { font-size: 10.5px; color: var(--op-muted); margin-bottom: 4px; text-transform: uppercase; }
   .ppt-shape-text { white-space: pre-wrap; line-height: 1.6; font-size: 13.5px; }
   .ppt-shape-text.is-title { font-size: 18px; font-weight: 700; }
 
   /* Markdown & Text */
   .text-workspace { display: grid; grid-template-columns: 1fr 1fr; height: 100%; overflow: hidden; }
   .text-workspace.mode-edit, .text-workspace.mode-preview { grid-template-columns: 1fr; }
-  .code-pane { height: 100%; display: flex; flex-direction: column; border-right: 1px solid var(--border); }
+  .code-pane { height: 100%; display: flex; flex-direction: column; border-right: 1px solid var(--op-border); }
   .full-textarea {
-    flex: 1; width: 100%; background: var(--bg); color: var(--text);
+    flex: 1; width: 100%; background: var(--op-bg); color: var(--op-text);
     border: none; padding: 16px 20px;
     font-family: "JetBrains Mono", Consolas, "Microsoft YaHei", monospace;
     font-size: 13.5px; line-height: 1.7; resize: none; outline: none;
   }
-  .md-preview { height: 100%; overflow-y: auto; padding: 20px 28px; line-height: 1.75; background: var(--panel); }
-  .md-preview h1, .md-preview h2, .md-preview h3 { border-bottom: 1px solid var(--border); padding-bottom: 6px; margin-top: 18px; }
+  .md-preview { height: 100%; overflow-y: auto; padding: 20px 28px; line-height: 1.75; background: var(--op-panel); }
+  .md-preview h1, .md-preview h2, .md-preview h3 { border-bottom: 1px solid var(--op-border); padding-bottom: 6px; margin-top: 18px; }
   .md-preview h4, .md-preview h5 { margin-top: 14px; }
   .md-preview code {
-    background: var(--panel-alt); padding: 2px 5px; border-radius: 4px;
+    background: var(--op-panel-alt); padding: 2px 5px; border-radius: 4px;
     font-family: Consolas, monospace; font-size: 12px;
   }
   .md-preview pre {
-    background: var(--bg); border: 1px solid var(--border);
+    background: var(--op-bg); border: 1px solid var(--op-border);
     padding: 12px; border-radius: 6px; overflow-x: auto;
   }
   .md-preview pre code { background: transparent; padding: 0; }
   .md-preview blockquote {
-    margin: 10px 0; padding: 6px 14px; border-left: 3px solid var(--accent); background: var(--accent-soft);
+    margin: 10px 0; padding: 6px 14px; border-left: 3px solid var(--op-accent); background: var(--op-accent-soft);
   }
   .md-preview table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 12.5px; }
-  .md-preview th, .md-preview td { border: 1px solid var(--border); padding: 6px 10px; }
-  .md-preview th { background: var(--header-bg); font-weight: 600; }
+  .md-preview th, .md-preview td { border: 1px solid var(--op-border); padding: 6px 10px; }
+  .md-preview th { background: var(--op-header-bg); font-weight: 600; }
   .md-preview ul, .md-preview ol { padding-left: 22px; margin: 6px 0; }
-  .md-preview hr { border: none; border-top: 1px solid var(--border); margin: 16px 0; }
-  .md-preview a { color: var(--accent); text-decoration: none; }
+  .md-preview hr { border: none; border-top: 1px solid var(--op-border); margin: 16px 0; }
+  .md-preview a { color: var(--op-accent); text-decoration: none; }
   .md-preview a:hover { text-decoration: underline; }
-  .md-preview img { max-width: 100%; border-radius: 6px; border: 1px solid var(--border); margin: 8px 0; }
+  .md-preview img { max-width: 100%; border-radius: 6px; border: 1px solid var(--op-border); margin: 8px 0; }
 
   /* Inspector Drawer */
   .inspector {
-    border-top: 2px solid var(--accent); background: var(--panel); padding: 10px 14px;
+    border-top: 2px solid var(--op-accent); background: var(--op-panel); padding: 10px 14px;
     flex-shrink: 0; height: 245px; min-height: 150px; max-height: 55%;
     display: none; flex-direction: column; gap: 8px;
   }
   .inspector.open { display: flex; }
   .inspector-header {
     display: flex; align-items: center; justify-content: space-between;
-    gap: 8px; font-size: 12px; color: var(--muted); flex-wrap: wrap;
+    gap: 8px; font-size: 12px; color: var(--op-muted); flex-wrap: wrap;
   }
-  .inspector-title { font-weight: 600; color: var(--text); }
+  .inspector-title { font-weight: 600; color: var(--op-text); }
   .inspector-split { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; flex: 1; min-height: 0; }
   @media (max-width: 720px) { .inspector-split { grid-template-columns: 1fr; } }
   .inspector-pane { display: flex; flex-direction: column; min-height: 0; gap: 4px; }
-  .pane-label { font-size: 11px; color: var(--muted); display: flex; justify-content: space-between; }
+  .pane-label { font-size: 11px; color: var(--op-muted); display: flex; justify-content: space-between; }
   .inspector-textarea {
-    flex: 1; width: 100%; resize: none; background: var(--bg); color: var(--text);
-    border: 1px solid var(--border); border-radius: 6px; padding: 8px 10px;
+    flex: 1; width: 100%; resize: none; background: var(--op-bg); color: var(--op-text);
+    border: 1px solid var(--op-border); border-radius: 6px; padding: 8px 10px;
     font-family: inherit; font-size: 13px; line-height: 1.6; outline: none;
   }
-  .inspector-textarea:focus { border-color: var(--accent); }
+  .inspector-textarea:focus { border-color: var(--op-accent); }
   .inspector-body {
     flex: 1; overflow-y: auto; line-height: 1.65; font-size: 13px;
     white-space: pre-wrap; word-break: break-word; padding: 8px 10px;
-    background: var(--bg); border: 1px solid var(--border); border-radius: 6px;
+    background: var(--op-bg); border: 1px solid var(--op-border); border-radius: 6px;
   }
-  .inspector-body b { color: var(--bold-color); }
+  .inspector-body b { color: var(--op-bold-color); }
   .empty-state {
     display: flex; flex-direction: column; align-items: center; justify-content: center;
-    height: 100%; color: var(--muted); gap: 8px; padding: 24px; text-align: center;
+    height: 100%; color: var(--op-muted); gap: 8px; padding: 24px; text-align: center;
   }
+  /* review.css */
 </style>
 </head>
 <body>
 <div class="app">
+
   <div class="toolbar">
+    <button id="galleryBtn" class="icon" data-icon="folder" title="返回会话文件" hidden></button>
     <div class="file-info">
       <span id="extBadge" class="ext-badge">DOC</span>
-      <span id="fileTitle" class="file-title">加载中...</span>
-      <span id="fileMeta" class="file-meta"></span>
-      <span id="statusToast" class="status-toast"></span>
+      <span id="fileTitle" class="file-title">正在读取…</span>
     </div>
     <div class="controls">
-      <input id="searchInput" class="search-input" type="text" placeholder="搜索内容 / 关键词..." />
-      <button id="saveBtn" class="btn primary-save" disabled title="保存所有修改写回原文件 (Ctrl+S)">💾 保存修改</button>
-      <button id="discardBtn" class="btn danger" style="display:none;" title="放弃所有未保存的修改">↩ 放弃</button>
-      <button id="addRowBtn" class="btn" style="display:none;" title="在表格末尾新增一行">➕ 新增行</button>
-      <button id="toggleRichBtn" class="btn active" title="将 <b> 标签和换行渲染为富文本">富文本</button>
-      <button id="toggleHeaderBtn" class="btn active" style="display:none;" title="将第 1 行作为冻结表头">首行表头</button>
-      <button id="themeBtn" class="btn" title="切换浅色 / 深色主题">🌓 主题</button>
-      <button id="refreshBtn" class="btn" title="重新从磁盘读取最新文件">🔄 刷新</button>
-      <button id="openExternalBtn" class="btn" title="使用系统默认软件打开">📂 本地打开</button>
-      <button id="revealBtn" class="btn" title="在资源管理器中定位文件">📁 文件夹</button>
+      <div id="readModes" class="seg" hidden>
+        <button id="flowBtn" aria-pressed="true">内容</button>
+        <button id="paperBtn" aria-pressed="false" title="调用本机 Office，按原排版只读预览">原貌</button>
+      </div>
+      <button id="saveBtn" class="btn primary-save" disabled title="写回原文件 (Ctrl+S)">保存</button>
+      <button id="findBtn" class="icon" data-icon="search" title="搜索 (Ctrl+F)" aria-label="搜索"></button>
+      <button id="moreBtn" class="icon" data-icon="more" popovertarget="moreMenu" title="文件操作" aria-label="文件操作"></button>
     </div>
   </div>
+  <div id="moreMenu" popover>
+    <small id="fileMeta"></small>
+    <button id="openExternalBtn" data-icon="external">本地打开</button>
+    <button id="revealBtn" data-icon="folder">在文件夹中显示</button>
+    <button id="refreshBtn" data-icon="refresh">从磁盘刷新</button>
+    <button id="themeBtn" data-icon="sun">切换深浅色</button>
+    <button id="toggleRichBtn" class="active">富文本</button>
+    <button id="toggleHeaderBtn" class="active" style="display:none">首行表头</button>
+    <button id="addRowBtn" style="display:none">新增行</button>
+    <button id="discardBtn" class="danger" style="display:none">放弃文档修改</button>
+  </div>
+  <div id="findBar" hidden>
+    <input id="searchInput" class="search-input" type="search" placeholder="查找文档内容" aria-label="查找文档内容">
+    <span id="findCount"></span>
+    <button class="icon" id="findNext" title="下一处" data-icon="down"></button>
+    <button class="icon" id="findClose" title="收起搜索" data-icon="x"></button>
+  </div>
+  <span id="statusToast" role="status" class="status-toast"></span>
   <div id="diskBanner" class="disk-banner">
     <span>⚠ 检测到磁盘文件已被外部或 Agent 更新，当前视图可能不是最新版本。</span>
     <button id="bannerRefreshBtn" class="btn">立即刷新视图</button>
@@ -365,6 +381,19 @@
   <div id="sheetBar" class="sheet-bar" style="display:none;">
     <div id="sheetTabs" class="sheet-tabs"></div>
     <div id="filterStat" class="filter-stat"></div>
+  </div>
+  <div id="canvasTools" hidden>
+    <div class="group" id="pager">
+      <button id="prevPage" data-icon="left" class="icon" title="上一页"></button>
+      <input id="pageNo" inputmode="numeric" aria-label="页码" value="1"><span id="pages"></span>
+      <button id="nextPage" data-icon="right" class="icon" title="下一页"></button>
+    </div>
+    <div class="group" id="zoomTools">
+      <button id="zoomOut" data-icon="minus" class="icon" title="缩小"></button>
+      <button id="zoomText" title="切换适应窗口、适宽或原始大小">适应</button>
+      <button id="zoomIn" data-icon="plus" class="icon" title="放大"></button>
+    </div>
+    <button id="markMode" data-icon="box" class="tool" aria-pressed="true" title="切换框选标注和拖动浏览">框选</button>
   </div>
   <div id="mainArea" class="main-area">
     <div class="empty-state">正在读取文件数据...</div>
@@ -399,13 +428,36 @@
       </div>
     </div>
   </div>
+  <button id="selectionNote" class="strong" data-icon="comment" hidden>标注</button>
+  <section id="composer" hidden>
+    <header><strong id="noteAnchor"></strong><button class="icon" data-icon="x" title="取消本条" id="cancelNote"></button></header>
+    <div id="noteQuote"></div>
+    <textarea id="noteText" rows="2" maxlength="4000" placeholder="写下修改意见…" aria-label="标注内容"></textarea>
+    <footer><small>回车换行 · Ctrl+Enter 暂存</small><button class="strong" id="keepNote" disabled>暂存标注</button></footer>
+  </section>
+  <section id="tray" hidden>
+    <header><strong id="trayTitle">暂存标注</strong><button class="icon" title="收起列表" data-icon="down" id="collapseTray"></button></header>
+    <div id="noteList"></div>
+    <footer><button id="copyBatch" class="tool" data-icon="copy">复制全部</button><button id="undoDelete" hidden>撤销删除</button><button id="addBatch" class="strong">加入对话</button></footer>
+    <small id="handoffHint"></small>
+  </section>
+  <footer id="reviewBar" hidden>
+    <button class="tool" id="newNote" data-icon="comment">标注</button>
+    <span id="hint"></span>
+    <button class="tool" id="showTray" data-icon="list" aria-expanded="false">暂存 <b id="noteCount">0</b></button>
+  </footer>
 </div>
 
 <script>
+if (window.parent !== window && !window.sidecar) {
+  /* host-sdk */
+}
+</script>
+<script>
 (() => {
-  const params = new URLSearchParams(window.location.search);
-  const fileParam = params.get("file") || "";
-  const tokenParam = params.get("token") || "";
+  const params = new URLSearchParams(window.__ANTIGRAVITY_SIDECAR_SEARCH__ || window.location.search);
+  let fileParam = params.get("file") || "";
+  const tokenParam = window.__ANTIGRAVITY_SIDECAR_CONFIG__?.token || params.get("token") || "";
 
   function applyTheme(theme) {
     document.documentElement.setAttribute("data-theme", theme === "light" ? "light" : "dark");
@@ -426,7 +478,7 @@
   let currentSheetIdx = 0;
   let currentSlideIdx = 0;
   let currentMaxRows = 2000;
-  let mdMode = "split";
+  let mdMode = "preview";
   let richRender = true;
   let firstRowHeader = true;
   let searchQuery = "";
@@ -463,7 +515,7 @@
     statusToast.textContent = msg;
     statusToast.className = "status-toast " + (isErr ? "err" : "ok");
     clearTimeout(showToast._timer);
-    showToast._timer = setTimeout(() => { statusToast.className = "status-toast"; }, 4500);
+    showToast._timer = setTimeout(() => { statusToast.className = "status-toast"; }, isErr ? 4300 : 1800);
   }
 
   function apiHeaders() {
@@ -678,11 +730,11 @@
     const count = totalDirtyCount();
     if (count > 0) {
       saveBtn.disabled = false;
-      saveBtn.textContent = `💾 保存修改 (${count})`;
+      saveBtn.textContent = `保存 (${count})`;
       discardBtn.style.display = "inline-flex";
     } else {
       saveBtn.disabled = true;
-      saveBtn.textContent = "💾 保存修改";
+      saveBtn.textContent = "保存";
       discardBtn.style.display = "none";
     }
   }
@@ -701,6 +753,7 @@
   }
 
   function openTargetInInspector(target) {
+    closeTray();
     activeTarget = target;
     mainArea.querySelectorAll(".cell-selected").forEach(el => el.classList.remove("cell-selected"));
     if (target.domEl) target.domEl.classList.add("cell-selected");
@@ -731,7 +784,7 @@
         if (currentSheetIdx !== idx) {
           currentSheetIdx = idx;
           closeInspector();
-          renderSpreadsheet();
+          renderAll();
         }
       };
       sheetTabs.appendChild(tab);
@@ -778,7 +831,7 @@
     }
 
     const truncHtml = sheet.truncated
-      ? `<span style="color:var(--warn);">已显示前 ${sheet.maxRowsLoaded} / ${sheet.totalRows} 行</span> <button id="loadMoreRowsBtn" class="btn" style="padding:1px 6px;font-size:11px;">加载全部</button>`
+      ? `<span style="color:var(--op-warn);">已显示前 ${sheet.maxRowsLoaded} / ${sheet.totalRows} 行</span> <button id="loadMoreRowsBtn" class="btn" style="padding:1px 6px;font-size:11px;">加载全部</button>`
       : "";
     filterStat.innerHTML = (q
       ? `筛选出 ${visibleEntries.length - (headerRowObj ? 1 : 0)} / ${Math.max(0, rowObjs.length - (headerRowObj ? 1 : 0))} 行`
@@ -788,7 +841,7 @@
     if (loadMoreBtn) {
       loadMoreBtn.onclick = () => {
         currentMaxRows = Math.max(currentMaxRows + 5000, sheet.totalRows || 10000);
-        loadFile();
+        refreshFile();
       };
     }
 
@@ -888,6 +941,7 @@
     };
     editor.addEventListener("blur", commit);
     editor.addEventListener("keydown", (e) => {
+      if (e.isComposing || e.keyCode === 229) return;
       if (e.key === "Escape") { e.preventDefault(); cancel(); }
       else if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); commit(); }
     });
@@ -902,14 +956,14 @@
     toggleHeaderBtn.style.display = "none";
     toggleRichBtn.style.display = "inline-flex";
     sheetTabs.innerHTML = `<div class="sheet-tab active">Word 文档 (${payload.paraCount} 段落 · ${payload.tableCount} 表格${payload.imageCount ? ` · ${payload.imageCount} 图片` : ""})</div>`;
-    filterStat.textContent = "单击段落或表格格在底部编辑（支持 Ctrl+B 真加粗写回），Ctrl+S 保存";
+    filterStat.textContent = "";
 
     const outline = payload.outline || [];
     const blocks = payload.blocks || [];
     const q = searchQuery.trim().toLowerCase();
 
     const outlineHtml = outline.length
-      ? `<div class="doc-outline"><div class="doc-outline-title">📑 文档大纲</div>` +
+      ? `<div class="doc-outline"><div class="doc-outline-title">文档大纲</div>` +
         outline.map(o => `<div class="outline-item lvl-${o.level}" data-pidx="${o.paraIdx}" title="${escapeHtml(o.text)}">${escapeHtml(o.text)}</div>`).join("") +
         `</div>`
       : "";
@@ -919,7 +973,7 @@
     blocks.forEach((b, bIdx) => {
       if (b.type === "image") {
         if (q) return;
-        const wStyle = b.widthPx ? ` style="max-width:${b.widthPx}px;"` : "";
+        const wStyle = b.widthPx ? ` style="width:${b.widthPx}px;max-width:100%;"` : "";
         bodyParts.push(`<div class="doc-img-wrap"><img src="${b.src}" alt="${escapeHtml(b.alt || "image")}"${wStyle} /></div>`);
       } else if (b.type === "paragraph") {
         const plain = b.plainText ?? b.text ?? "";
@@ -1041,7 +1095,7 @@
     toggleHeaderBtn.style.display = "none";
     toggleRichBtn.style.display = "inline-flex";
     sheetTabs.innerHTML = `<div class="sheet-tab active">PPT 演示文稿 (共 ${payload.slideCount} 页)</div>`;
-    filterStat.textContent = "左侧切换幻灯片，点击任意文本框、表格或备注在底部编辑并按 Ctrl+S 保存";
+    filterStat.textContent = "";
 
     const slides = payload.slides || [];
     if (!slides.length) {
@@ -1055,7 +1109,7 @@
     const sidebarHtml = slides.map((s, idx) => {
       const firstTitle = (s.items.find(i => i.isTitle) || s.items.find(i => i.type === "text") || {}).text || "(无标题幻灯片)";
       const hit = q && (s.items.some(i => (i.text && i.text.toLowerCase().includes(q)) || (i.rows && i.rows.some(r => r.some(c => c.toLowerCase().includes(q))))) || (s.notes || "").toLowerCase().includes(q));
-      return `<div class="ppt-thumb ${idx === currentSlideIdx ? "active" : ""}" data-sidx="${idx}" style="${hit ? "border-color:var(--dirty-border);" : ""}">
+      return `<div class="ppt-thumb ${idx === currentSlideIdx ? "active" : ""}" data-sidx="${idx}" style="${hit ? "border-color:var(--op-dirty-border);" : ""}">
         <span class="ppt-thumb-num">Slide ${s.slideNumber}${hit ? " ●" : ""}</span>
         <span class="ppt-thumb-title">${escapeHtml(firstTitle)}</span>
       </div>`;
@@ -1093,7 +1147,7 @@
     const notesDirtyCls = dirtyMap.has(notesKey) ? " cell-dirty" : "";
     stageItemsHtml += `<div class="ppt-shape-box${notesDirtyCls}" id="pptNotesBox">
       <div class="ppt-shape-label">演讲者备注 (Speaker Notes)</div>
-      <div class="ppt-shape-text" style="color:var(--muted);">${formatCellHtml(slide.notes || "(点击添加演讲者备注...)")}</div>
+      <div class="ppt-shape-text" style="color:var(--op-muted);">${formatCellHtml(slide.notes || "(点击添加演讲者备注...)")}</div>
     </div>`;
 
     mainArea.innerHTML = `<div class="ppt-layout">
@@ -1105,7 +1159,7 @@
       el.addEventListener("click", () => {
         currentSlideIdx = parseInt(el.getAttribute("data-sidx"), 10);
         closeInspector();
-        renderPptx();
+        renderAll();
       });
     });
 
@@ -1201,9 +1255,9 @@
     const isMd = payload.kind === "markdown";
     const modes = isMd
       ? [
-          { id: "split", label: "分屏实时编辑" },
-          { id: "edit", label: "仅源码编辑" },
-          { id: "preview", label: "仅渲染预览" }
+          { id: "split", label: "分屏" },
+          { id: "edit", label: "源码" },
+          { id: "preview", label: "预览" }
         ]
       : [{ id: "edit", label: "文本直接编辑" }];
 
@@ -1213,7 +1267,7 @@
       const tab = document.createElement("div");
       tab.className = "sheet-tab" + (mdMode === m.id ? " active" : "");
       tab.textContent = m.label;
-      tab.onclick = () => { mdMode = m.id; renderTextOrMarkdown(); };
+      tab.onclick = () => { mdMode = m.id; renderAll(); };
       sheetTabs.appendChild(tab);
     });
 
@@ -1379,6 +1433,8 @@
       if (!res.ok || data.error) throw new Error(data.error || `HTTP ${res.status}`);
 
       if (data.mtimeNs) payload.mtimeNs = data.mtimeNs;
+      invalidateLayout();
+      closeInspector();
       if (data.mtimeStr) {
         payload.mtimeStr = data.mtimeStr;
         fileMeta.textContent = `${payload.fileSizeStr} · 更新于 ${data.mtimeStr}`;
@@ -1435,26 +1491,48 @@
 
   function renderAll() {
     if (!payload) return;
+    prepareView();
+    if (isVisual()) { renderVisual(); return; }
     if (payload.kind === "spreadsheet") renderSpreadsheet();
     else if (payload.kind === "docx") renderDocx();
     else if (payload.kind === "pptx") renderPptx();
     else if (payload.kind === "markdown" || payload.kind === "text") renderTextOrMarkdown();
+    decorateContent();
   }
 
-  async function loadFile() {
-    if (!fileParam) {
-      fileTitle.textContent = "未指定文件";
-      mainArea.innerHTML = `<div class="empty-state">在聊天框或右侧文件列表点击任意 .xlsx / .csv / .docx / .pptx / .md / .txt 文件即可在此处可视化预览与直接编辑</div>`;
-      return;
-    }
+  async function loadFile(path = fileParam) {
+    if (!path) return showGallery();
+    const requestId=++loadId;
     try {
-      const q = new URLSearchParams({ file: fileParam, maxRows: String(currentMaxRows) });
+      const q = new URLSearchParams({ file: path, maxRows: String(currentMaxRows) });
       const res = await fetch(`/api/data?${q.toString()}`, {
         headers: apiHeaders()
       });
       const data = await res.json();
+      if (requestId!==loadId) return;
       if (!res.ok || data.error) throw new Error(data.error || `HTTP ${res.status}`);
+      if (fileParam!==path) {
+        fileParam=path;
+        closeTray();
+        scope=conv?'conversation:'+conv:'file:'+path;
+        if (!conv) {
+          state={revision:'',notes:[]};
+          deleted=null;
+        }
+        syncNotes();
+        $('galleryBtn').hidden=false;
+        $('extBadge').hidden=false;
+        hideSearch();
+        paper=false; zoom=null; drawing=true; page=1;
+        $('markMode').innerHTML=icon('box')+'框选';
+        $('markMode').setAttribute('aria-pressed','true');
+        currentSlideIdx=currentSheetIdx=0;
+        mdMode='preview';
+      }
+      invalidateLayout();
       payload = data;
+      if (data.kind === "pptx") currentSlideIdx = Math.max(0, Math.min(currentSlideIdx, data.slideCount - 1));
+      if (data.kind === "spreadsheet") currentSheetIdx = Math.max(0, Math.min(currentSheetIdx, data.sheets.length - 1));
       origData = JSON.parse(JSON.stringify(data));
       initSpreadsheetModel(payload);
       dirtyMap.clear();
@@ -1473,6 +1551,8 @@
       fileMeta.textContent = `${data.fileSizeStr} · 更新于 ${data.mtimeStr}`;
       renderAll();
     } catch (err) {
+      if (requestId!==loadId) return;
+      if (!fileParam) return showToast(err.message,true);
       mainArea.innerHTML = `<div class="empty-state">读取文件失败: ${escapeHtml(err.message)}</div>`;
     }
   }
@@ -1480,28 +1560,29 @@
   setInterval(async () => {
     if (!fileParam || !payload || !payload.mtimeNs || diskOutdated || document.hidden) return;
     try {
+      const original=payload;
       const q = new URLSearchParams({ file: fileParam });
       const res = await fetch(`/api/stat?${q.toString()}`, {
         headers: apiHeaders()
       });
       if (!res.ok) return;
       const st = await res.json();
+      if(payload!==original) return;
       if (st.mtimeNs && st.mtimeNs !== payload.mtimeNs) {
-        if (totalDirtyCount() === 0) {
+        if (totalDirtyCount() === 0 && !pending && !state.notes.some(onFile)) {
           await loadFile();
           showToast("检测到文件更新，已自动刷新");
         } else {
           diskOutdated = true;
           diskBanner.classList.add("show");
+          markAnchors();
+          paintList();
         }
       }
     } catch {}
   }, 4000);
 
-  document.getElementById("searchInput").addEventListener("input", (e) => {
-    searchQuery = e.target.value || "";
-    renderAll();
-  });
+
   toggleRichBtn.addEventListener("click", (e) => {
     richRender = !richRender;
     e.currentTarget.classList.toggle("active", richRender);
@@ -1519,8 +1600,8 @@
     const cur = document.documentElement.getAttribute("data-theme") || "dark";
     applyTheme(cur === "light" ? "dark" : "light");
   });
-  document.getElementById("refreshBtn").addEventListener("click", () => loadFile());
-  document.getElementById("bannerRefreshBtn").addEventListener("click", () => loadFile());
+  document.getElementById("refreshBtn").addEventListener("click", refreshFile);
+  document.getElementById("bannerRefreshBtn").addEventListener("click", refreshFile);
   document.getElementById("closeInspectorBtn").addEventListener("click", () => closeInspector());
   document.getElementById("copyCellBtn").addEventListener("click", async (e) => {
     const btn = e.currentTarget;
@@ -1545,6 +1626,7 @@
     });
   });
 
+  /* review.js */
   loadFile();
 })();
 </script>
