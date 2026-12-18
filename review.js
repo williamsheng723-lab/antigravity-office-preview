@@ -21,6 +21,19 @@ document.querySelectorAll('[data-icon]').forEach(el=>{
   if (el.title && !el.textContent.trim()) el.setAttribute('aria-label',el.title);
 });
 const conv = window.sidecar?.conversationId || params.get('conversationId');
+const directChat = params.get('fromChat') === '1';
+if (directChat) $('galleryBtn').hidden=false;
+let lastEditState;
+function reportEdits(dirty = !!pending || busy || totalDirtyCount() > 0){
+  if (window.parent === window || (!directChat && params.has('file')) || dirty === lastEditState) return;
+  lastEditState=dirty;
+  window.parent.postMessage({type:'office-preview-edit-state',dirty},'*');
+}
+window.addEventListener('pagehide',()=>reportEdits(false));
+window.addEventListener('message',event=>{
+  if(event.source===window.parent && event.data?.type==='office-preview-keep-editing' && lastEditState)
+    showToast('已保留当前编辑。暂存标注或保存文档后可切换文件');
+});
 let scope = conv ? 'conversation:'+conv : 'file:'+fileParam;
 let loadId=0;
 const fileKey = path => /^[a-z]:[\\/]/i.test(path) ? path.replaceAll('\\','/').toLowerCase() : path;
@@ -522,6 +535,7 @@ async function syncNotes() {
 async function persist(notes){
   if(busy) return false;
   busy=true;
+  reportEdits();
   syncId++;
   try{
     state=await api('/api/reviews',{method:'POST',body:JSON.stringify({scope,revision:state.revision,notes})});
@@ -532,6 +546,7 @@ async function persist(notes){
     return false;
   }finally{
     busy=false;
+    reportEdits();
     paintList();
     markAnchors();
   }
@@ -549,6 +564,7 @@ function beginNote(anchor){
   $('noteQuote').textContent=pending.quote||'';
   noteText.value=pending.text||'';
   $('composer').hidden=false;
+  reportEdits();
   $('reviewBar').hidden=true;
   $('keepNote').textContent=editing?'更新标注':'暂存标注';
   $('keepNote').disabled=!noteText.value.trim();
@@ -559,6 +575,7 @@ function beginNote(anchor){
 function endNote(){
   const editing=!!pending?.text;
   pending=null;
+  reportEdits();
   picked=null;
   activeKey='';
   noteText.value='';

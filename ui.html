@@ -728,6 +728,7 @@ if (window.parent !== window && !window.sidecar) {
 
   function updateDirtyUI() {
     const count = totalDirtyCount();
+    reportEdits(!!pending || busy || count > 0);
     if (count > 0) {
       saveBtn.disabled = false;
       saveBtn.textContent = `保存 (${count})`;
@@ -1553,6 +1554,10 @@ if (window.parent !== window && !window.sidecar) {
     } catch (err) {
       if (requestId!==loadId) return;
       if (!fileParam) return showToast(err.message,true);
+      if (directChat && !payload) {
+        await showGallery();
+        return showToast(err.message,true);
+      }
       mainArea.innerHTML = `<div class="empty-state">读取文件失败: ${escapeHtml(err.message)}</div>`;
     }
   }

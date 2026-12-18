@@ -1,4 +1,6 @@
-﻿﻿$ErrorActionPreference = "Stop"
+﻿param([switch]$EnableChatPreview)
+
+$ErrorActionPreference = "Stop"
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 
 Write-Host "==========================================================" -ForegroundColor Cyan
@@ -61,7 +63,7 @@ if (-not (Test-Path $TargetDir)) {
 }
 
 # 复制服务端与前端文件
-foreach ($fileName in @("server.py", "office_core.py", "ui.html", "layout.py", "review_store.py", "review.js", "review.css")) {
+foreach ($fileName in @("server.py", "office_core.py", "ui.html", "layout.py", "review_store.py", "review.js", "review.css", "chat-open.js", "chat_integration.py")) {
     if ($ScriptDir -ne $TargetDir) {
         Copy-Item -LiteralPath (Join-Path $ScriptDir $fileName) -Destination (Join-Path $TargetDir $fileName) -Force
     }
@@ -76,6 +78,11 @@ $SidecarJsonPath = Join-Path $TargetDir "sidecar.json"
 [System.IO.File]::WriteAllText($SidecarJsonPath, $JsonContent, (New-Object System.Text.UTF8Encoding($false)))
 
 Write-Host "[4/4] 配置文件已生成: $SidecarJsonPath" -ForegroundColor Green
+if ($EnableChatPreview) {
+    & $PythonExe -X utf8 (Join-Path $TargetDir "chat_integration.py") install
+    if ($LASTEXITCODE -ne 0) { throw "侧栏已安装，聊天直达未启用，请检查 Node.js 与 Obsidian Prism 版本。" }
+    Write-Host "已启用聊天直达。重新加载 Obsidian Prism 后生效。" -ForegroundColor Green
+}
 Write-Host ""
 Write-Host "==========================================================" -ForegroundColor Green
 Write-Host "  安装成功！Antigravity 会自动检测并启动该侧边栏服务。" -ForegroundColor Green
