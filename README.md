@@ -65,17 +65,27 @@
 .\install.ps1 -EnableChatPreview
 ```
 
-已安装侧栏时，可以单独管理聊天直达。
+已安装侧栏时，可在安装目录单独管理聊天直达。旧版用户更新侧栏后，执行一次 `install` 即可为已有适配开启自动检查。
 
 ```powershell
-py -X utf8 chat_integration.py status
-py -X utf8 chat_integration.py install
-py -X utf8 chat_integration.py remove
+py -X utf8 chat_integration.py status    # 查看自动检查和磁盘适配状态
+py -X utf8 chat_integration.py install   # 安装适配并开启自动检查
+py -X utf8 chat_integration.py auto-off  # 只关闭自动检查，保留当前适配
+py -X utf8 chat_integration.py remove    # 关闭自动检查并移除适配
 ```
 
-安装或移除后重新加载 Prism 或重启 Antigravity。适配脚本只修改本机 Prism 的 `host-workbench-enhancer.js`，在 `~/.gemini/antigravity/sidecar_data/office-preview/data/backups/` 保留原件。移除时只撤回适配代码。它不修改 Antigravity 安装包、Windows 文件关联或发送快捷键。
+首次安装或手动移除后重新加载 Prism 或重启 Antigravity。适配写入本机 Prism 的 `host-workbench-enhancer.js`，移除时只撤回适配代码。Antigravity 安装包、Windows 文件关联和发送快捷键均保持原样。
 
-Prism 更新可能覆盖本机适配，Antigravity 更新也可能改变聊天视图。更新后如恢复原生弹窗，先运行 `status` 检查磁盘状态。提示未启用时可重新执行 `install`。若脚本报告版本不兼容，继续使用会话图库即可。
+### 更新后自动检查与恢复
+
+启用聊天直达后，保持 Antigravity 中的 `office-preview` 和 Prism 工作台增强开启即可。关闭应用期间发生的更新会在下次启动时检查。侧栏无需一直打开，也不需要 Windows 计划任务。
+
+- **发现更新**　服务启动时检查一次，运行中每 10 秒查看 Antigravity 程序、Prism 版本和工作台模块等文件的变动。同版本重装也会触发检查。等文件稳定 4 秒、版本信息一致后再处理。
+- **按需恢复**　适配完整时不改 Prism。整段适配被覆盖且当前接口仍兼容时，基于新版模块补回代码，经过 Node.js 语法检查、备份核对、写入前复查和原子替换，保留新版自身的改动。原文件备份在 `~/.gemini/antigravity/sidecar_data/office-preview/data/backups/`。
+- **加载适配**　自动修复成功后，若识别到 Prism 安装版的更新检测机制，会更新其 `package.json` 的修改时间，文件内容不变。Prism 1.0.8 会在自身检测周期内（约一分钟）发现变化并请求重载。Git 源码版或缺少该机制时，修复在下次加载 Prism 时生效。
+- **查看结果**　打开会话图库底部或文件右上角「⋯」，悬停查看版本、最近检查和恢复时间。状态也保存在上述 `data/` 下的 `chat-preview-status.json`。停用 Prism 或工作台增强后暂停恢复。文件占用时自动重试，遇到局部改动、缺少入口或语法不兼容则保留原件。
+
+检查范围是磁盘上的适配与已知接口。若新版 Antigravity 改了聊天界面或点击行为，即使磁盘适配完整，直达也可能需要新的代码支持。这时仍可从「插件 → 预览与标注」使用会话图库。
 
 ### 手动
 
@@ -84,7 +94,7 @@ Prism 更新可能覆盖本机适配，Antigravity 更新也可能改变聊天�
 mkdir "$env:USERPROFILE\.gemini\config\sidecars\office-preview" -Force
 
 # 2. 放文件
-Copy-Item server.py, office_core.py, layout.py, review_store.py, ui.html, review.css, review.js, chat-open.js, chat_integration.py "$env:USERPROFILE\.gemini\config\sidecars\office-preview\"
+Copy-Item server.py, office_core.py, layout.py, review_store.py, ui.html, review.css, review.js, chat-open.js, chat_integration.py, chat_watch.py "$env:USERPROFILE\.gemini\config\sidecars\office-preview\"
 
 # 3. 装依赖
 py -m pip install -r requirements.txt
@@ -172,6 +182,8 @@ py -m pytest -q   # UI 用例还需 Python Playwright、本机 Chrome 和 Antigr
 | layout.py | Office 只读转换、分页渲染与页面文字位置 |
 | review_store.py | 草稿版本校验与原子保存 |
 | chat-open.js / chat_integration.py | 选择本地附件、打开当前会话的侧栏、保护编辑状态，以及安装和移除 Prism 适配 |
+| chat_watch.py | 随托管服务检查更新，按需恢复适配，提供只读状态 `GET /api/chat-status` |
+| tests/test_chat_watch.py | 升级、同版本覆盖、并发写入、停用、接口变动和恢复测试 |
 | tests/test_chat_open.py | 点击分流、修饰键回退、编辑保护和安装往返测试 |
 | tests/test_review.py | 缩略图、会话隔离、跨标签页并发及浏览器交互 |
 | `server.py` | `PreviewHandler` HTTP 路由与服务启动 |

@@ -1,6 +1,6 @@
 {
   "display_name": "Office & Document Editor",
-  "description": "本机预览图片、Word、PPT、表格和文本。按会话暂存多条标注，核对后加入聊天框。",
+  "description": "本机预览图片、Word、PPT、表格和文本。按会话暂存标注。可选聊天直达及更新后自动恢复。",
   "command": "python",
   "args": [
     "-X",
