@@ -26,6 +26,7 @@ def endpoint(tmp_path, monkeypatch):
                 super().do_GET()
 
     monkeypatch.setattr(review_store, "DRAFT_ROOT", tmp_path / "drafts")
+    monkeypatch.setattr(server.chat_watch.chat, "BACKUPS", tmp_path / "data/backups")
     monkeypatch.setattr(server, "BRAIN", tmp_path / "brain")
     httpd = server.ThreadingHTTPServer(("127.0.0.1", 0), Handler)
     threading.Thread(target=httpd.serve_forever, daemon=True).start()
@@ -42,6 +43,18 @@ def request(endpoint, path, data=None, token="test-token", **params):
                                  headers={"X-Sidecar-Token": token})
     with urllib.request.urlopen(req, timeout=8) as res:
         return json.load(res) if "json" in res.headers["Content-Type"] else res.read()
+
+
+def test_chat_status_is_read_only_and_requires_token(endpoint):
+    with pytest.raises(urllib.error.HTTPError) as unauth:
+        request(endpoint, "/api/chat-status", token="")
+    assert unauth.value.code == 401
+    assert request(endpoint, "/api/chat-status")["state"] == "off"
+    assert not server.chat_watch.chat.auto_flag().exists()
+    with pytest.raises(urllib.error.HTTPError) as unsupported:
+        request(endpoint, "/api/chat-status", {"enabled": True})
+    assert unsupported.value.code in (404, 405)
+    assert not server.chat_watch.chat.auto_flag().exists()
 
 
 def test_local_images_and_gallery(endpoint, tmp_path):
@@ -158,8 +171,17 @@ def test_ui_stages_only_on_explicit_click(tmp_path, endpoint):
             playwright.expect(f.locator("#composer")).to_be_hidden()
 
         f = load()
+        playwright.expect(f.locator(".gallery .chat-health")).to_have_count(0)
         f.click(".tile")
         playwright.expect(f.locator("#sheet img")).to_be_visible()
+        watch = server.chat_watch
+        watch.chat.auto_flag().parent.mkdir(exist_ok=True)
+        watch.chat.auto_flag().write_bytes(b"enabled\n")
+        watch.ChatWatch()._report("ready", "聊天直达适配完整", "1.0.8")
+        f.click("#moreBtn")
+        playwright.expect(f.locator("#chatHealth")).to_have_text("聊天直达适配完整 · 自动检查已开启")
+        assert "Prism 1.0.8" in f.locator("#chatHealth").get_attribute("title")
+        f.click("#moreBtn")
         rect = f.locator("#sheet").bounding_box()
         p.mouse.move(rect["x"]+20, rect["y"]+30)
         p.mouse.down()
@@ -181,6 +203,7 @@ def test_ui_stages_only_on_explicit_click(tmp_path, endpoint):
         assert f.locator("#noteList canvas").count() == 2
         f.click("#galleryBtn")
         count(2)
+        playwright.expect(f.locator(".gallery .chat-health")).to_have_text("聊天直达适配完整 · 自动检查已开启")
         f.click("#showTray")
         f.locator(".location").first.click()
         playwright.expect(f.locator("#sheet .region")).to_have_count(2)

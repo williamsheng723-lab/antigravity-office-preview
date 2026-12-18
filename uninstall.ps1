@@ -22,10 +22,13 @@ if ($answer -ne "YES") {
 
 $Adapter = Join-Path $TargetDir "chat_integration.py"
 $PrismModule = Join-Path $env:USERPROFILE ".gemini\config\plugins\obsidian-prism\host-workbench-enhancer.js"
-if ((Test-Path -LiteralPath $Adapter) -and (Test-Path -LiteralPath $PrismModule) -and
-    (Select-String -LiteralPath $PrismModule -SimpleMatch "/* office-preview:chat-start */" -Quiet)) {
+$AutoFlag = Join-Path $env:USERPROFILE ".gemini\antigravity\sidecar_data\office-preview\data\chat-preview.enabled"
+$HasAdapter = (Test-Path -LiteralPath $PrismModule) -and
+    (Select-String -LiteralPath $PrismModule -SimpleMatch "/* office-preview:chat-start */" -Quiet)
+if ((Test-Path -LiteralPath $Adapter) -and ($HasAdapter -or (Test-Path -LiteralPath $AutoFlag))) {
     $PythonExe = (Get-Content -LiteralPath (Join-Path $TargetDir "sidecar.json") -Raw -Encoding UTF8 | ConvertFrom-Json).command
-    & $PythonExe -X utf8 $Adapter remove
+    $Action = if ($HasAdapter) { "remove" } else { "auto-off" }
+    & $PythonExe -X utf8 $Adapter $Action
     if ($LASTEXITCODE -ne 0) { throw "Could not remove the Prism adapter. Files were retained." }
 }
 Remove-Item -LiteralPath $TargetDir -Recurse -Force

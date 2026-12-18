@@ -63,7 +63,7 @@ if (-not (Test-Path $TargetDir)) {
 }
 
 # 复制服务端与前端文件
-foreach ($fileName in @("server.py", "office_core.py", "ui.html", "layout.py", "review_store.py", "review.js", "review.css", "chat-open.js", "chat_integration.py")) {
+foreach ($fileName in @("office_core.py", "layout.py", "review_store.py", "review.js", "review.css", "chat-open.js", "chat_integration.py", "chat_watch.py", "ui.html", "server.py")) {
     if ($ScriptDir -ne $TargetDir) {
         Copy-Item -LiteralPath (Join-Path $ScriptDir $fileName) -Destination (Join-Path $TargetDir $fileName) -Force
     }
@@ -81,7 +81,7 @@ Write-Host "[4/4] 配置文件已生成: $SidecarJsonPath" -ForegroundColor Gree
 if ($EnableChatPreview) {
     & $PythonExe -X utf8 (Join-Path $TargetDir "chat_integration.py") install
     if ($LASTEXITCODE -ne 0) { throw "侧栏已安装，聊天直达未启用，请检查 Node.js 与 Obsidian Prism 版本。" }
-    Write-Host "已启用聊天直达。重新加载 Obsidian Prism 后生效。" -ForegroundColor Green
+    Write-Host "已启用聊天直达和更新后自动检查。首次安装请重新加载 Obsidian Prism。" -ForegroundColor Green
 }
 Write-Host ""
 Write-Host "==========================================================" -ForegroundColor Green

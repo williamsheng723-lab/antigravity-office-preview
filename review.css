@@ -85,6 +85,9 @@ section header,section footer { justify-content:space-between; gap:5px }
 #noteList .placed { color:var(--op-muted) }
 #noteList .empty-state { padding:10px }
 .gallery { padding:16px; max-width:920px; margin:auto }
+.chat-health { display:block; line-height:1.6; overflow-wrap:anywhere; max-width:min(300px,80vw); cursor:help }
+.gallery .chat-health { margin-top:18px }
+.chat-health.attention { color:var(--op-dirty-border) }
 .gallery header,.openPath { display:flex; gap:8px; justify-content:space-between; align-items:center; margin-bottom:12px }
 .openPath input { min-width:0; flex:1; padding:8px 10px; border:1px solid var(--op-border); border-radius:8px; background:var(--op-panel) }
 #galleryGrid { display:grid; gap:12px; grid-template-columns:repeat(auto-fill,minmax(min(140px,100%),1fr)) }

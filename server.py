@@ -18,6 +18,7 @@ import traceback
 from typing import Any
 from urllib.parse import parse_qs, urlparse
 
+import chat_watch
 from office_core import (
     AuthError,
     ConflictError,
@@ -122,6 +123,10 @@ class PreviewHandler(BaseHTTPRequestHandler):
                 self._send_json(500, {"error": "ui.html missing"})
                 return
             self._send_html(200, ui_html())
+            return
+
+        if parsed.path == "/api/chat-status":
+            self._send_json(200, chat_watch.read_status())
             return
 
         if parsed.path in {"/api/image", "/api/layout", "/api/reviews", "/api/conversation-files"}:
@@ -295,7 +300,13 @@ def main() -> None:
     port = int(os.environ.get("ANTIGRAVITY_SIDECAR_WEB_PORT", "8765"))
     server = ThreadingHTTPServer(("127.0.0.1", port), PreviewHandler)
     print(f"[office-preview] Listening on http://127.0.0.1:{port}", flush=True)
-    server.serve_forever()
+    stop = chat_watch.start_monitor() if os.environ.get("ANTIGRAVITY_SIDECAR_WEB_PORT") else None
+    try:
+        server.serve_forever()
+    finally:
+        if stop is not None:
+            stop.set()
+        server.server_close()
 
 
 if __name__ == "__main__":

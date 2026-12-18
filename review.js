@@ -57,6 +57,29 @@ const api = async (path, extra={}, binary=false) => {
   return binary ? res.blob() : res.json();
 };
 const query = (path, values) => path+'?'+new URLSearchParams(values);
+async function showChatHealth(el) {
+  try {
+    const status=await api('/api/chat-status');
+    el.hidden=status.state==='off';
+    if(el.hidden) return;
+    const healthy=['ready','restored'].includes(status.state);
+    el.className='chat-health'+(healthy?'':' attention');
+    el.textContent=status.message+(status.state==='ready'?' · 自动检查已开启':'');
+    el.title=[status.antigravity && 'Antigravity '+status.antigravity,
+      status.prism && 'Prism '+status.prism,
+      status.checkedAt && '最近检查 '+new Date(status.checkedAt).toLocaleString(),
+      status.lastRestoredAt && '最近恢复 '+new Date(status.lastRestoredAt).toLocaleString()
+    ].filter(Boolean).join('\n');
+  } catch { el.hidden=true; }
+}
+$('moreMenu').addEventListener('toggle',e=>{
+  if(e.newState==='open') showChatHealth($('chatHealth'));
+});
+setInterval(()=>{
+  if(document.hidden) return;
+  const visible=document.querySelector('.gallery .chat-health:not([hidden]), #moreMenu:popover-open .chat-health:not([hidden])');
+  if(visible) showChatHealth(visible);
+},15000);
 const versioned = () => ({file:fileParam,version:payload.mtimeNs});
 const fileUri = path => {
   const parts = path.replaceAll('\\','/').split('/');
@@ -99,6 +122,10 @@ async function showGallery(){
   };
   $('localFile').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();$('openPathBtn').click();}};
   $('reloadGallery').onclick=showGallery;
+  const health=document.createElement('small');
+  health.hidden=true;
+  $('galleryGrid').after(health);
+  showChatHealth(health);
   try{
     const {files}=await api(query('/api/conversation-files',{conversation:conv||''}));
     if(loadId!==id) return;
