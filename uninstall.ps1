@@ -20,5 +20,13 @@ if ($answer -ne "YES") {
     exit 0
 }
 
-Remove-Item -Path $TargetDir -Recurse -Force
+$Adapter = Join-Path $TargetDir "chat_integration.py"
+$PrismModule = Join-Path $env:USERPROFILE ".gemini\config\plugins\obsidian-prism\host-workbench-enhancer.js"
+if ((Test-Path -LiteralPath $Adapter) -and (Test-Path -LiteralPath $PrismModule) -and
+    (Select-String -LiteralPath $PrismModule -SimpleMatch "/* office-preview:chat-start */" -Quiet)) {
+    $PythonExe = (Get-Content -LiteralPath (Join-Path $TargetDir "sidecar.json") -Raw -Encoding UTF8 | ConvertFrom-Json).command
+    & $PythonExe -X utf8 $Adapter remove
+    if ($LASTEXITCODE -ne 0) { throw "Could not remove the Prism adapter. Files were retained." }
+}
+Remove-Item -LiteralPath $TargetDir -Recurse -Force
 Write-Host "[done] Removed. Restart Antigravity to drop the panel." -ForegroundColor Green

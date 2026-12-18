@@ -140,8 +140,10 @@ def test_ui_stages_only_on_explicit_click(tmp_path, endpoint):
         p.on("request", lambda req: requests.append(req.url))
         p.goto(endpoint + "/frame")
 
-        def load(path="", conversation="project"):
+        def load(path="", conversation="project", direct=False):
             params = {"token": "test-token", "file": str(path), "conversationId": conversation}
+            if direct:
+                params["fromChat"] = "1"
             url = endpoint + "/?" + urllib.parse.urlencode(params)
             with p.expect_event("framenavigated", predicate=lambda f: f.url == url):
                 p.evaluate("src=>document.querySelector('iframe').src=src", url)
@@ -182,11 +184,14 @@ def test_ui_stages_only_on_explicit_click(tmp_path, endpoint):
         f.click("#showTray")
         f.locator(".location").first.click()
         playwright.expect(f.locator("#sheet .region")).to_have_count(2)
-        f = load(word)
+        f = load(word, direct=True)
         count(2)
+        playwright.expect(f.locator("#galleryBtn")).to_be_visible()
         f.locator(".doc-editable-block").nth(1).select_text()
         f.click("#selectionNote")
+        p.wait_for_function("events.filter(e=>e.type==='office-preview-edit-state').at(-1)?.dirty===true")
         keep("替换")
+        p.wait_for_function("events.filter(e=>e.type==='office-preview-edit-state').at(-1)?.dirty===false")
         f.click("#showTray")
         f.locator("button[title=编辑]").nth(2).click()
         keep("替换为新说法")
@@ -194,7 +199,7 @@ def test_ui_stages_only_on_explicit_click(tmp_path, endpoint):
         count(2)
         f.click("#undoDelete")
         count(3)
-        f = load(deck)
+        f = load(deck, direct=True)
         count(3)
         f.click("#nextPage")
         f.locator(".ppt-shape-box").first.click()
@@ -215,7 +220,7 @@ def test_ui_stages_only_on_explicit_click(tmp_path, endpoint):
         p.evaluate("""id=>document.querySelector("iframe").contentWindow.postMessage(
             {type:"artifact-comment-removed",payload:{id}},"*")""", events[1]["id"])
         playwright.expect(f.locator("article")).to_have_count(3)
-        f = load(word, "other")
+        f = load(word, "other", direct=True)
         count(0)
         assert not any("send-message" in url or "new-conversation" in url or "/api/save" in url for url in requests)
         assert not errors
@@ -223,8 +228,10 @@ def test_ui_stages_only_on_explicit_click(tmp_path, endpoint):
         # An intentional content edit should still round-trip without a spurious 409.
         f.locator(".doc-editable-block").nth(1).click()
         f.fill("#inspectorTextarea", "有意保存的修改")
+        p.wait_for_function("events.filter(e=>e.type==='office-preview-edit-state').at(-1)?.dirty===true")
         with p.expect_response(lambda res: "/api/save" in res.url) as response:
             f.click("#saveBtn")
         assert response.value.status == 200
+        p.wait_for_function("events.filter(e=>e.type==='office-preview-edit-state').at(-1)?.dirty===false")
         assert docx.Document(word).paragraphs[1].text == "有意保存的修改"
         browser.close()

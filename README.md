@@ -1,11 +1,13 @@
 # Antigravity 侧栏预览、标注与编辑
 
-适用于 Windows 上的 Antigravity 桌面版，已在 2.41.1 验证。复用已有的 office-preview，保留 Word、PPT、表格和文本的原位编辑。
+适用于 Windows 上的 Antigravity 桌面版。已在 2.41.1 验证批量暂存与原生待发评论，在 2.41.3 搭配 Obsidian Prism 1.0.8 验证聊天图片直达标注。
 
 ## 从哪里打开
 
-- 在会话里点文件链接，或从侧面板「打开文件」选择文档。
-- 聊天缩略图、上传图片和部分产物由 Antigravity 原生查看器打开。批量标注时，进入右侧面板（已有标签时点「＋」）→「插件」→「预览与标注」，点本次会话的缩略图。也可以在顶部粘贴本机文件路径。文件夹按钮可回到会话文件列表。
+- **聊天直达**启用后，单击聊天里的本地图片、Word（.docx）或 PPT（.pptx），即可在右侧打开「预览与标注」。图片默认可打点、框选。按住 Alt 再单击，交回客户端原有的打开方式。
+- **原生功能**保留原有分工。聊天适配只处理上述格式的普通单击，不接管计划、代码审查、PDF、音视频、网页链接或上传编辑框。已有的文件预览关联保持不变。
+- **备用入口**在右侧面板（已有标签时点「＋」）→「插件」→「预览与标注」。可点本次会话的缩略图，或粘贴本地路径。也可从侧面板「打开文件」选择文档。
+- 图片没有可识别的本地路径、会话暂时没有可用的插件链接，或插件内有尚未暂存的标注或未保存的编辑时，点击会沿用客户端原有行为。先暂存标注或保存修改再切换文件。
 - 列表只查当前会话目录、其 .user_uploaded 和 scratch 的直接子文件，按时间显示最近 120 个支持的文件。未列出的其他项目文件也能通过路径打开。
 
 ## 批量标注
@@ -55,6 +57,26 @@
    - 按本机真实 Python 路径生成 `sidecar.json`
 4. 不需要重启 Antigravity。它会在几秒内发现并启动这个 sidecar。
 
+### 启用聊天直达（可选）
+
+侧栏能独立使用。聊天直达还需要本机已有的 Obsidian Prism 工作台增强模块和 Node.js。只安装侧栏时，双击安装脚本不会修改 Prism。若要同时启用聊天直达，请在本仓库目录执行以下命令。
+
+```powershell
+.\install.ps1 -EnableChatPreview
+```
+
+已安装侧栏时，可以单独管理聊天直达。
+
+```powershell
+py -X utf8 chat_integration.py status
+py -X utf8 chat_integration.py install
+py -X utf8 chat_integration.py remove
+```
+
+安装或移除后重新加载 Prism 或重启 Antigravity。适配脚本只修改本机 Prism 的 `host-workbench-enhancer.js`，在 `~/.gemini/antigravity/sidecar_data/office-preview/data/backups/` 保留原件。移除时只撤回适配代码。它不修改 Antigravity 安装包、Windows 文件关联或发送快捷键。
+
+Prism 更新可能覆盖本机适配，Antigravity 更新也可能改变聊天视图。更新后如恢复原生弹窗，先运行 `status` 检查磁盘状态。提示未启用时可重新执行 `install`。若脚本报告版本不兼容，继续使用会话图库即可。
+
 ### 手动
 
 ```powershell
@@ -62,7 +84,7 @@
 mkdir "$env:USERPROFILE\.gemini\config\sidecars\office-preview" -Force
 
 # 2. 放文件
-Copy-Item server.py, office_core.py, layout.py, review_store.py, ui.html, review.css, review.js "$env:USERPROFILE\.gemini\config\sidecars\office-preview\"
+Copy-Item server.py, office_core.py, layout.py, review_store.py, ui.html, review.css, review.js, chat-open.js, chat_integration.py "$env:USERPROFILE\.gemini\config\sidecars\office-preview\"
 
 # 3. 装依赖
 py -m pip install -r requirements.txt
@@ -76,7 +98,7 @@ py -m pip install -r requirements.txt
 .\uninstall.ps1
 ```
 
-直接删掉 `%USERPROFILE%\.gemini\config\sidecars\office-preview\` 即可，不涉及注册表、不留后台进程残留（sidecar 由 Antigravity 托管生命周期）。
+卸载脚本会先移除已安装的聊天适配，再删除侧栏安装目录。若直接在安装目录中维护 Git 仓库，请先备份工作区。仅想恢复聊天点击行为时，单独执行 `chat_integration.py remove` 即可保留侧栏、仓库和草稿。
 
 ---
 
@@ -149,6 +171,8 @@ py -m pytest -q   # UI 用例还需 Python Playwright、本机 Chrome 和 Antigr
 | review.js / review.css | 标注、图库、缩放、窄屏布局与宿主待发评论 |
 | layout.py | Office 只读转换、分页渲染与页面文字位置 |
 | review_store.py | 草稿版本校验与原子保存 |
+| chat-open.js / chat_integration.py | 选择本地附件、打开当前会话的侧栏、保护编辑状态，以及安装和移除 Prism 适配 |
+| tests/test_chat_open.py | 点击分流、修饰键回退、编辑保护和安装往返测试 |
 | tests/test_review.py | 缩略图、会话隔离、跨标签页并发及浏览器交互 |
 | `server.py` | `PreviewHandler` HTTP 路由与服务启动 |
 | `tests/test_office_core.py` | 全格式解析/写回、冲突检测与 HTTP 鉴权自动化测试 |
