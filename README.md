@@ -1,6 +1,62 @@
-# Antigravity 侧栏预览、标注与编辑
+# Office Preview for Antigravity
 
-适用于 Windows 上的 Antigravity 桌面版。已在 2.41.1 验证批量暂存与原生待发评论，在 2.41.3 搭配 Obsidian Prism 1.0.8 验证聊天图片直达标注。
+**不用离开聊天，就能在右侧看 Excel、改 Word、给 PPT 和图片批注。**
+
+一个面向 **Windows 版 Google Antigravity 桌面端**的非官方侧栏插件。
+Agent 生成的文件，不用来回切换窗口：**打开 → 检查或修改 → 把意见带回对话。**
+
+*An unofficial Windows sidebar for Google Antigravity. Preview and edit local Office files, annotate documents and images, then send reviewed feedback back to chat.*
+
+**[快速安装](#quick-start) · [支持的格式](#formats) · [兼容性与限制](#compatibility)**
+
+| 看文件 | 改内容 | 批量提意见 |
+| --- | --- | --- |
+| 在右侧打开表格、文档、幻灯片和图片；Word / PPT 可在「内容」和「原貌」之间切换。 | 在「内容」里改表格、文档或幻灯片的受支持内容，按 **Ctrl+S** 写回原文件。 | 图片可打点或框选，Word / PPT 可选文本或按页框选；先暂存几条，再一起加入聊天。**不会自动发送。** |
+
+## 实际用起来是什么样？
+
+| <img src="sidebar-review.png" width="350" alt="Antigravity 侧栏实拍：对示例图表选中两处，暂存两条批注，底部显示加入对话按钮"> | **例子：让 Agent 改一张趋势图** <br><br> **1.** 在右侧打开刚生成的图。 <br><br> **2.** 框住标题，写「标题补上统计年份」；再点一个数据点，写「标出第三季度两条曲线的差值」。 <br><br> **3.** 点「加入对话」，检查待发意见，再由你按发送。原图不会被涂改。 |
+| :---: | :--- |
+
+<a id="quick-start"></a>
+
+## 快速安装
+
+1. [下载源码 ZIP](https://github.com/williamsheng723-lab/antigravity-office-preview/archive/refs/heads/main.zip) 或克隆本仓库，解压或进入项目目录后在 Windows 上双击 [`install.bat`](install.bat)（需要 Python 3.10+）。
+2. 在 Antigravity 右侧面板点击 **＋ → 插件 → 预览与标注**。
+3. 选择会话文件、粘贴本地路径，或点「打开文件」。查看、编辑或添加标注。
+
+**先试侧栏就够了，不需要安装 Prism。** 如想直接点聊天里的本地图片、Word 或 PPT 打开侧栏，再按下方说明启用「聊天直达」。
+
+<a id="formats"></a>
+
+## 支持的格式
+
+| 格式 | 预览 | 编辑 | 说明 |
+|---|---|---|---|
+| PNG / JPEG / WebP / GIF / BMP / SVG / AVIF / ICO | ✅ | 只读标注 | 单点、框选、平移缩放和暂存清单 |
+| `.xlsx` / `.xlsm` | ✅ | ✅ | 多 Sheet、**合并单元格（`colspan`/`rowspan`）**、公式标记 `fx` 与无缓存公式文本回退、前导零代码保护（如 `000652`）、零错位删行与大表分页「加载全部」；`.xlsm` 保留 VBA（`keep_vba=True`） |
+| `.csv` / `.tsv` | ✅ | ✅ | 与表格同一套交互，保存保持原编码 |
+| `.docx` | ✅ | ✅ | 正文段落、标题、**左侧大纲导航（H1–H4）**、**内嵌图表/图片直出**、**合并表格单元格**；支持 `<b>` 富文本预览与 **`Ctrl+B` 真加粗 run 级写回**，保留字体/字号 |
+| `.pptx` | ✅ | ✅ | 幻灯片卡片流；支持**组合形状（GroupShape）内文本**、图片、表格与备注，保存时按段落保留各自字体/字号/颜色 |
+| `.md` / `.markdown` | ✅ | ✅ | 源码 / 实时分屏 / 纯预览三模式；支持 **GFM 表格、列表、链接、分割线、本地相对路径图片** 与 `Tab` 缩进 |
+| `.txt` | ✅ | ✅ | 全屏编辑器，保存时保持原编码 |
+
+不支持的老二进制格式：`.xls`、`.doc`、`.ppt`。
+
+<a id="compatibility"></a>
+
+## 兼容性与限制
+
+- **Windows + Antigravity 独立桌面版。** 批量暂存和待发评论在 2.41.1 验证；点击聊天图片直达在 2.41.3 + Obsidian Prism 1.0.8 验证。未验证 macOS、Linux 或 VS Code 版。
+- **无桌面 Office 仍可用「内容」视图。** Word / PPT 的「原貌」转换分别需要本机 Word / PowerPoint；原貌只读，编辑须切回内容。
+- **会写回原文件。** 建议先对副本试用。支持的编辑不是 Office 功能的完整替代；Excel 不提供公式重算。
+- **只处理可信本地文件。** 侧栏服务只监听本机环回地址，不适合暴露给公网或用于不可信多用户环境。
+
+## 使用说明
+
+<details>
+<summary>侧栏入口、批量标注与原貌预览</summary>
 
 ## 从哪里打开
 
@@ -11,8 +67,6 @@
 - 列表只查当前会话目录、其 .user_uploaded 和 scratch 的直接子文件，按时间显示最近 120 个支持的文件。未列出的其他项目文件也能通过路径打开。
 
 ## 批量标注
-
-[查看图片框选和多条暂存示例](sidebar-review.png)
 
 1. 图片上单击打点或拖动框选。Word 和 PPT 在「内容」中划词，或点段落、表格、文本框后按底部「标注」。切到「原貌」可按实际页码框选。图片和页面可以用加减键缩放，点中间倍率切换大小，点「框选」切换到平移。
 2. 输入意见后点「暂存标注」或按 Ctrl+Enter。Enter 换行。可继续标下一处、翻页或切换文件。点暂存后才会保留本条。
@@ -28,34 +82,12 @@
 
 仅对可信本地文件使用原貌功能。含宏、ActiveX、外链资源、带网络来源标记、超过 100 MB 或 Office 无法打开的文件可用内容视图。转换超时为 60 秒。PPT 隐藏页等导致页数不一致时使用内容视图，避免评错页。
 
-## 支持格式与能力
+</details>
 
-| 格式 | 预览 | 编辑 | 说明 |
-|---|---|---|---|
-| PNG / JPEG / WebP / GIF / BMP / SVG / AVIF / ICO | ✅ | 只读标注 | 单点、框选、平移缩放和暂存清单 |
-| `.xlsx` / `.xlsm` | ✅ | ✅ | 多 Sheet、**合并单元格（`colspan`/`rowspan`）**、公式标记 `fx` 与无缓存公式文本回退、前导零代码保护（如 `000652`）、零错位删行与大表分页「加载全部」；`.xlsm` 保留 VBA（`keep_vba=True`） |
-| `.csv` / `.tsv` | ✅ | ✅ | 与表格同一套交互，保存保持原编码 |
-| `.docx` | ✅ | ✅ | 正文段落、标题、**左侧大纲导航（H1–H4）**、**内嵌图表/图片直出**、**合并表格单元格**；支持 `<b>` 富文本预览与 **`Ctrl+B` 真加粗 run 级写回**，保留字体/字号 |
-| `.pptx` | ✅ | ✅ | 幻灯片卡片流；支持**组合形状（GroupShape）内文本**、图片、表格与备注，保存时按段落保留各自字体/字号/颜色 |
-| `.md` / `.markdown` | ✅ | ✅ | 源码 / 实时分屏 / 纯预览三模式；支持 **GFM 表格、列表、链接、分割线、本地相对路径图片** 与 `Tab` 缩进 |
-| `.txt` | ✅ | ✅ | 全屏编辑器，保存时保持原编码 |
+## 可选设置
 
-不支持的老二进制格式：`.xls`、`.doc`、`.ppt`。
-
----
-
-## 安装
-
-### 一键（Windows，推荐）
-
-1. 下载或克隆本仓库。
-2. 双击 `install.bat`。
-3. 脚本自动完成四件事：
-   - 探测本机 Python 3.10+ 解释器（扫描 `%LOCALAPPDATA%\Programs\Python\`、`C:\Python3xx\`，再退回 PATH 上的 `python`，并排除 Microsoft Store 的 `WindowsApps` 占位符）
-   - 按 requirements.txt 安装解析、原貌转换和缩略图依赖（失败自动走清华镜像重试）
-   - 部署 Python 模块和页面资源到 `%USERPROFILE%\.gemini\config\sidecars\office-preview\`
-   - 按本机真实 Python 路径生成 `sidecar.json`
-4. 不需要重启 Antigravity。它会在几秒内发现并启动这个 sidecar。
+<details>
+<summary>聊天直达、更新后恢复、手动安装与卸载</summary>
 
 ### 启用聊天直达（可选）
 
@@ -110,7 +142,10 @@ py -m pip install -r requirements.txt
 
 卸载脚本会先移除已安装的聊天适配，再删除侧栏安装目录。若直接在安装目录中维护 Git 仓库，请先备份工作区。仅想恢复聊天点击行为时，单独执行 `chat_integration.py remove` 即可保留侧栏、仓库和草稿。
 
----
+</details>
+
+<details>
+<summary>配置、实现、开发和安全说明</summary>
 
 ## 配置参考（`sidecar.json`）
 
@@ -201,8 +236,10 @@ py -m pytest -q   # UI 用例还需 Python Playwright、本机 Chrome 和 Antigr
 
 如果你要的是 VS Code 版 IDE，这条路走不通，得改用扩展 + `WebviewViewProvider`。
 
----
+</details>
 
-## License
+## 反馈与许可
 
-MIT © 2026 batty
+如果这个侧栏帮你少切几次窗口，欢迎点右上角 **Star**。遇到打不开或保存不对，欢迎 [提 Issue](https://github.com/williamsheng723-lab/antigravity-office-preview/issues/new)，附 Antigravity 版本、文件类型和可公开的最小复现。
+
+[MIT](LICENSE) © 2026 batty
