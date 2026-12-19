@@ -26,6 +26,8 @@ Agent 生成的文件，不用来回切换窗口：**打开 → 检查或修改 
 2. 在 Antigravity 右侧面板点击 **＋ → 插件 → 预览与标注**。
 3. 选择会话文件、粘贴本地路径，或点「打开文件」。查看、编辑或添加标注。
 
+**30 秒试用：** [下载行业跟踪示例表](https://raw.githubusercontent.com/williamsheng723-lab/antigravity-office-preview/main/examples/industry-tracker.xlsx)（虚构数据）。用侧栏打开副本，切换工作表，再试着改第一条备注并按 **Ctrl+S**。
+
 **先试侧栏就够了，不需要安装 Prism。** 如想直接点聊天里的本地图片、Word 或 PPT 打开侧栏，再按下方说明启用「聊天直达」。
 
 <a id="formats"></a>
